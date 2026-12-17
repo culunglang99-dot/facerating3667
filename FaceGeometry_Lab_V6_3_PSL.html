@@ -1,0 +1,701 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Face Geometry Lab V6.2 · PSL &amp; Rank</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0b0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--black:#0b0b0c;--ink:#16161a;--gold:#c9a227;--gold2:#e8cc6a;--goldd:#8a6a0f;--bg:#f6f3ea;--card:#fff;--line:#e7e1cf;--mute:#6f6a5c;--r:#b8902a;--g:#111}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'Be Vietnam Pro',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0}.serif,h1{font-family:'Playfair Display',Georgia,serif}
+a{color:var(--goldd)}
+/* ---------- header ---------- */
+header.top{background:var(--black);color:#fff;position:sticky;top:0;z-index:40;border-bottom:1px solid #3a3017}
+.top .in{max-width:1120px;width:100%;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+.logo{font:800 24px 'Playfair Display',serif;letter-spacing:.14em;color:#fff;display:flex;align-items:center;gap:10px}
+.logo:before{content:"";width:12px;height:12px;background:var(--gold);transform:rotate(45deg)}.logo span{color:var(--gold)}
+nav.tabs{display:flex;gap:4px;margin:0 auto}
+nav.tabs button{background:none;border:0;color:#cfc8b2;padding:8px 16px;border-radius:999px;cursor:pointer;font:600 14px 'Be Vietnam Pro',sans-serif;display:flex;gap:8px;align-items:center;white-space:nowrap}
+nav.tabs button b{width:20px;height:20px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font-size:11px}
+nav.tabs button.on{background:var(--gold);color:#111}nav.tabs button.on b{background:#111;border-color:#111;color:var(--gold)}
+nav.tabs em{font-style:normal;font-weight:800;background:#111;color:var(--gold);border-radius:99px;padding:0 8px;font-size:12px}nav.tabs em:empty{display:none}
+nav.tabs button.on em{background:#111}
+.seg{display:flex;background:#1b1b1f;border:1px solid #4a3d16;border-radius:999px;padding:3px}
+.seg button{background:none;border:0;color:#cfc8b2;padding:5px 14px;border-radius:999px;cursor:pointer;font:600 13px 'Be Vietnam Pro',sans-serif}
+.seg button.on{background:var(--gold);color:#111}
+.seg.light{background:#f1ecdc;border-color:var(--line);margin-bottom:10px;width:max-content}.seg.light button{color:var(--mute)}.seg.light button.on{background:#111;color:var(--gold)}
+/* ---------- layout ---------- */
+main{max-width:1120px;margin:auto;padding:22px 16px 40px}
+.intro{margin-bottom:18px}.intro h1{font-size:clamp(26px,4vw,38px);line-height:1.15;font-weight:800}.intro p{margin:8px 0 0;color:var(--mute);max-width:640px}
+.intro h1 small{font:600 15px 'Be Vietnam Pro';color:var(--goldd)}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+.sticky{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.box h3{font:700 17px 'Playfair Display',serif;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+small,.mute{color:var(--mute)}
+/* ---------- buttons ---------- */
+.btn,button,input,select{font:inherit;color:inherit}
+.btn,.box button,input,select{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 14px}
+.btn,.box button{cursor:pointer;font-weight:600}
+.btn:hover,.box button:hover{border-color:var(--gold)}
+.box button.on{background:#111;color:var(--gold);border-color:#111}
+.btn.gold,.box button.gold{background:linear-gradient(180deg,#e9cf6b,#c9a227);color:#111;border-color:#a8861a;font-weight:800;padding:10px 20px;box-shadow:0 6px 18px rgba(201,162,39,.35)}
+.btn.gold:hover{filter:brightness(1.05)}
+input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.box .seg button{border:0;border-radius:999px;padding:5px 14px;font-weight:600}
+/* ---------- photo ---------- */
+.drop{border:2px dashed #cdbf8a;border-radius:16px;background:linear-gradient(180deg,#fffdf6,#faf5e4);text-align:center;padding:44px 20px;cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--gold);background:#fff8dd}
+.drop svg{width:84px;height:84px;margin:0 auto 10px;display:block}
+.drop h2{font:700 21px 'Playfair Display',serif;margin-bottom:6px}.drop p{margin:0 0 16px;color:var(--mute)}
+.status{margin:12px 0;padding:10px 12px;border-left:3px solid var(--gold);background:#fbf7e8;border-radius:0 10px 10px 0;font-size:14px}
+#cv,#pc,#pt{display:block;margin:0 auto;max-width:100%;max-height:68vh;width:auto;height:auto;touch-action:pan-y;cursor:crosshair;border-radius:10px;background:#111}
+.tips{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.tips li{display:flex;gap:10px;align-items:flex-start;font-size:14px}.tips li:before{content:"";flex:none;width:8px;height:8px;margin-top:7px;background:var(--gold);transform:rotate(45deg)}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:14px}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:center}.steps li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:#111;color:var(--gold);display:grid;place-items:center;font-weight:700;font-size:12px}
+details.box summary{cursor:pointer;font-weight:700}details.box[open] summary{margin-bottom:10px}
+#mm{columns:2;font-size:13px;margin-top:8px}
+.full{position:fixed;inset:0;z-index:60;overflow:auto;margin:0;border-radius:0;background:#fff}.full #cv,.full #pc,.full #pt{max-height:none;width:100%;max-width:900px}
+/* ---------- metrics ---------- */
+.m{display:grid;grid-template-columns:1fr auto 74px;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line);border-left:3px solid transparent}
+.m:last-child{border-bottom:0}.m.sel{background:#fbf7e8;border-left-color:var(--gold)}
+.m input,.m select{width:100%}.m small{display:block}
+.in{display:flex;gap:4px;width:190px}.in input{min-width:0}
+.t{text-align:center;font-weight:700;border-radius:8px;color:#fff;padding:4px;background:#cfcabb;font-size:13px;line-height:1.2}.t small{color:inherit;opacity:.75;font-weight:400;font-size:10px}
+#face{width:100%;max-width:240px;margin:6px auto;display:block}
+/* ---------- result ---------- */
+.empty{text-align:center;padding:48px 20px}.empty h2{font:700 24px 'Playfair Display',serif;margin-bottom:8px}.empty p{color:var(--mute);margin:0 auto 18px;max-width:440px}
+.hero{background:radial-gradient(120% 140% at 85% -10%,#3a2f10 0,#0b0b0c 58%);color:#fff;border:1px solid #5b4a15;border-radius:22px;padding:28px 24px 22px;margin-bottom:16px;position:relative;overflow:hidden}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--gold2)}
+.bigrow{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
+#psl{font:800 clamp(68px,17vw,104px)/1 'Playfair Display',serif;color:var(--gold);letter-spacing:-.02em}
+.bigrow small{color:#a89c78;font-size:22px;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px}
+.chip{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--gold);color:#111;font-weight:800;letter-spacing:.02em}
+.chip.ghost{background:transparent;color:var(--gold2);border:1px solid #6b5920;font-weight:600}
+.hero p{margin:6px 0;color:#d9d2bb}
+.scale{position:relative;margin:30px 8px 38px}
+.track{height:10px;border-radius:99px;background:linear-gradient(90deg,#3a3a3a,#707070 38%,#c9a227 78%,#f4dc80)}
+#marker{position:absolute;top:-9px;left:0;width:4px;height:28px;border-radius:2px;background:#fff;box-shadow:0 0 0 3px rgba(201,162,39,.65);transform:translateX(-2px);transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.scale i.tk{position:absolute;top:18px;transform:translateX(-50%);font-style:normal;font-size:11px;color:#a89c78}
+.parts{font-size:14px;color:#cfc8b2;border-top:1px solid #3a3017;padding-top:12px;margin-top:6px}
+.note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#1b1810;border:1px solid #4a3d16;color:#e8dfc0;font-size:13.5px}
+.note button{margin-left:6px;background:var(--gold)!important;color:#111!important;border:0!important;padding:3px 12px!important;border-radius:99px!important;font-size:12.5px;cursor:pointer;font-weight:700}
+.rung{display:grid;grid-template-columns:50px 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid transparent;margin-bottom:4px}
+.rung .lv{font:800 22px 'Playfair Display',serif;color:#b9b3a1}.rung b{display:block}.rung small{display:block;line-height:1.35}.rung .pc{font-size:12px;color:var(--mute);white-space:nowrap}
+.rung.above{opacity:.6}.rung.below .lv{color:var(--gold)}
+.rung.on{background:#111;color:#fff;border-color:var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:1}.rung.on .lv{color:var(--gold)}.rung.on small,.rung.on .pc{color:#cfc8b2}
+.micro{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.micro span{text-align:center;padding:6px 2px;border-radius:8px;border:1px solid #4a3d16;font-size:12px;color:#cfc8b2}.micro span b{display:block;font-size:13px}.micro span.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.you{grid-column:1/-1;font-size:12px;letter-spacing:.18em;color:var(--gold2)}
+#bar{display:flex;gap:2px;margin:8px 0}#bar i{flex:1;height:22px;background:#e6e1d3;border-radius:2px}
+.warn{background:#fbf7e8;border-left:3px solid var(--gold);padding:8px 12px;border-radius:0 10px 10px 0;font-size:13.5px;margin:10px 0 0}
+#weak div{padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.band h4{margin:0 0 4px;font:700 16px 'Playfair Display',serif}
+.how{margin:0;padding-left:18px;font-size:13.5px;color:#3d3a31;display:grid;gap:5px}
+.foot{font-size:12.5px;color:var(--mute);margin:8px 2px}
+.cal-grid{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center;margin:8px 0}.cal-grid label{font-size:13px}.cal-grid input{width:100%}.score-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.score-compare>div{background:#f8f5eb;border:1px solid var(--line);border-radius:12px;padding:10px}.score-compare b{display:block;font:800 23px 'Playfair Display',serif;color:var(--goldd)}.score-compare small{font-size:11px}@media(max-width:480px){.score-compare{grid-template-columns:1fr}} 
+
+/* ---------- V6: 2 vùng ảnh + PSL ---------- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.duo .box{margin-bottom:0;min-width:0}
+.duo .box h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.duo .box h3 small{font:600 12px 'Be Vietnam Pro',sans-serif}
+.duo .drop{padding:30px 14px}.duo .drop svg{width:62px;height:62px}.duo .drop h2{font-size:18px}.duo .drop p{font-size:13px;margin-bottom:12px}
+.duo .seg.light{margin-bottom:8px}.duo .drop .btn{display:inline-block}
+.calcbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.calcbar small{flex:1;min-width:200px}
+.pil{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:10px 0}.pil b{color:#fff}.pil span.s{color:#a89c78;font-size:12.5px;text-align:right}
+.pil .bar{grid-column:1/-1;height:6px;border-radius:99px;background:#2a2410;overflow:hidden}.pil .bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.fsw{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 2px;color:#cfc8b2;font-size:13.5px}.fsw b{color:var(--gold2)}
+.rung .desc{color:var(--mute)}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+/* ---------- mobile ---------- */
+@media(max-width:760px){
+ .top .in{padding:10px 14px}.seg{margin-left:auto}
+ nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;background:#0b0b0c;border-top:1px solid #4a3d16;padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;z-index:50}
+ nav.tabs button{flex-direction:column;gap:3px;padding:6px 10px;font-size:11.5px;border-radius:12px}
+ main{padding-bottom:96px}
+ .cols{grid-template-columns:1fr}.sticky{position:static;max-height:none}.first-mobile{order:-1}
+ .m{grid-template-columns:1fr 70px}.m>span:first-child{grid-column:1/-1}.in{width:auto}
+ .rung{grid-template-columns:40px 1fr}.rung .pc{display:none}
+ .drop{padding:34px 14px}
+}
+</style></head><body>
+<header class="top"><div class="in">
+ <div class="logo">FACE<span>GEOMETRY V5</span></div>
+ <nav class="tabs">
+  <button data-tab="photo" class="on"><b>1</b>Ảnh</button>
+  <button data-tab="metrics"><b>2</b>Chỉ số</button>
+  <button data-tab="profile"><b>3</b>Nghiêng</button>
+  <button data-tab="result"><b>★</b>Kết quả<em id="tabpsl"></em></button>
+ </nav>
+ <div class="seg" role="group" aria-label="Giới tính"><button data-s="0">Nam</button><button data-s="1">Nữ</button></div>
+ <div class="seg" role="group" aria-label="Chuẩn so sánh"><button data-r="eu">Châu Âu</button><button data-r="as">Châu Á</button></div>
+</div></header>
+
+<main>
+<!-- ===== 1. ẢNH ===== -->
+<section id="v-photo" class="view">
+ <div class="intro"><h1>Face Geometry Lab V5 <small>· PSL &amp; Rank</small></h1><p>Tải ảnh chính diện và ảnh góc nghiêng để ước tính điểm PSL (thang 1–8) và hạng (tier) theo bảng tier/điểm trong các bài hướng dẫn looksmax. Chính diện chiếm 60%, nghiêng chiếm 40%.</p></div>
+ <div class="cols">
+  <div>
+  <div class="duo">
+  <div class="box" id="stagebox">
+   <h3>① Ảnh chính diện <small class="mute">60%</small></h3>
+   <div id="drop" class="drop" role="button" tabindex="0" aria-label="Chọn ảnh chính diện">
+    <svg viewBox="0 0 84 84" fill="none" stroke="#c9a227" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="18" width="68" height="52" rx="10"/><path d="M30 18l4-8h16l4 8"/><circle cx="42" cy="44" r="14"/><circle cx="42" cy="44" r="5" fill="#c9a227" stroke="none"/></svg>
+    <h2>Ảnh chính diện</h2>
+    <p>Chọn hoặc kéo ảnh vào đây. Máy tự đo landmark; lần đầu cần Internet để tải mô hình AI.</p>
+    <span class="btn gold">Chọn ảnh</span>
+   </div>
+   <div id="stage" hidden>
+    <canvas id="cv" width="0" height="0"></canvas>
+    <div id="hint" class="status"></div>
+    <div class="row">
+     <button class="btn gold" id="go" hidden>Xem điểm PSL →</button><button id="hairok" hidden>Chân tóc đã đúng</button><button id="retry">Đo lại</button><button id="change">Đổi ảnh</button><button id="big">Phóng to</button>
+    </div>
+   </div>
+   <input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <div class="box" id="pstagebox">
+   <h3>② Ảnh góc nghiêng <small class="mute">40%</small></h3>
+   <div class="seg light" role="group" aria-label="Hướng mặt trong ảnh nghiêng"><button data-side="L" class="on">Mặt quay trái</button><button data-side="R">Mặt quay phải</button></div>
+   <div id="pdrop" class="drop" role="button" tabindex="0" aria-label="Chọn ảnh góc nghiêng">
+    <svg viewBox="0 0 84 84" fill="none" stroke="#c9a227" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="18" width="68" height="52" rx="10"/><path d="M30 18l4-8h16l4 8"/><path d="M36 30c10-2 18 4 18 14 0 4-1 6-3 8l5 2-4 4v6H36z"/><circle cx="46" cy="40" r="2.4" fill="#c9a227" stroke="none"/></svg>
+    <h2>Ảnh góc nghiêng</h2>
+    <p>Chụp đúng 90°, chỉ thấy một bên lông mày. Chọn đúng hướng mặt ở trên rồi tải ảnh.</p>
+    <span class="btn gold">Chọn ảnh</span>
+   </div>
+   <div id="pstage" hidden>
+    <canvas id="pt" width="0" height="0"></canvas>
+    <div id="pthint" class="status"></div>
+    <div class="row">
+     <button id="pplace">Đặt landmark ở tab Nghiêng</button><button id="pundo">Lùi 1 điểm</button><button id="pchange">Đổi ảnh</button><button id="ptbig">Phóng to</button>
+    </div>
+   </div>
+  </div>
+  </div>
+  <div class="box calcbar"><button class="btn gold" id="calcpsl">Xem điểm PSL &amp; Rank →</button><small id="calcnote" class="mute">Cần ảnh chính diện. Thêm ảnh nghiêng (17 điểm) để áp dụng tỷ lệ 60/40.</small></div>
+  </div>
+  <aside>
+   <div class="box"><h3>Chụp sao cho chuẩn</h3>
+    <ul class="tips"><li>Dùng camera sau, đặt máy ngang tầm mũi, zoom nhẹ.</li><li>Nhìn thẳng, mặt không biểu cảm, đủ sáng.</li><li>Vén tóc khỏi trán và tai để máy thấy chân tóc.</li><li>Sau khi đo, kéo chấm nào bị lệch (nhất là chân tóc) để đo lại.</li></ul></div>
+   <div class="box"><h3>Các bước</h3>
+    <ol class="steps"><li>Tải ảnh chính diện (máy tự đo)</li><li>Tải ảnh nghiêng và bấm 17 landmark</li><li>Kiểm tra chỉ số còn thiếu ở tab Chỉ số</li><li>Xem điểm PSL, tier và hạng</li></ol></div>
+   <details class="box"><summary>Công cụ đo thủ công (nâng cao)</summary>
+    <p><button data-m="auto">Tự động</button> <button data-m="ratio">Tỉ lệ</button> <button data-m="angle">Góc</button> <button data-m="tilt">Độ nghiêng</button></p>
+    <small>Đo thủ công sẽ điền vào chỉ số đang chọn ở tab Chỉ số: <b id="selname"></b></small>
+    <p><b id="res"></b> <button id="use" hidden>Điền vào chỉ số đang chọn</button></p>
+    <p><button id="extra">Đo cổ + tai</button> <button id="cal">Hiệu chuẩn mm bằng thước</button></p>
+    <div id="mm"></div>
+    <p><label>Khoảng cách đồng tử thật (mm) <input id="ipdmm" type="number" min="40" max="80" step="0.5" style="width:90px"></label></p>
+    <small id="mmnote">Ảnh không có tỷ lệ mm tuyệt đối. Hãy dùng thước cùng mặt phẳng hoặc nhập IPD thật; mống mắt 11,7 mm chỉ là giả định gần đúng.</small>
+   </details>
+  </aside>
+ </div>
+</section>
+
+<!-- ===== 2. CHỈ SỐ ===== -->
+<section id="v-metrics" class="view" hidden>
+ <div class="intro"><h1>Chỉ số chính diện</h1><p>MediaPipe tự nhận diện các landmark nhìn thấy trong ảnh. Hãy kiểm tra và kéo điểm sai; các tỷ lệ không đủ dữ liệu sẽ để trống, không tự quy thành điểm thấp.</p></div>
+ <div class="cols">
+  <section class="box" id="list"></section>
+  <aside class="sticky">
+   <div class="box"><b id="name"></b><svg id="face" viewBox="0 0 200 260"></svg><small>Vàng chia cho đen. Hình chỉ mang tính minh họa.</small></div>
+   <div class="box row"><button class="btn gold" onclick="go('result')">Xem báo cáo →</button><button id="reset">Xóa hết</button></div>
+  </aside>
+ </div>
+</section>
+
+<!-- ===== 3. NGHIÊNG ===== -->
+<section id="v-profile" class="view" hidden>
+ <div class="intro"><h1>Ảnh nghiêng <small>(tùy chọn)</small></h1><p>Ảnh nghiêng bổ sung góc hàm, độ lồi và tương quan mũi–môi–cằm. Khi có đủ dữ liệu, ảnh nghiêng chiếm 40% điểm mỗi trụ cột, chính diện 60%.</p></div>
+ <div class="cols">
+  <section class="box" id="plist"></section>
+  <aside class="first-mobile">
+   <div class="box"><b>Trạng thái ảnh nghiêng</b><div id="pscore" style="font-size:22px;font-weight:800">Chưa có dữ liệu</div><div id="pinfo" class="mute"></div></div>
+   <div class="box">
+    <div class="seg light" role="group"><button data-side="L" class="on">Nghiêng trái</button><button data-side="R">Nghiêng phải</button></div>
+    <p class="row"><button class="btn gold" id="pchoose">Chọn ảnh nghiêng</button><button id="undo">Lùi 1 điểm</button><button id="pbig">Phóng to</button></p>
+    <input type="file" id="pfile" accept="image/*" hidden>
+    <p id="phint" class="status"></p><canvas id="pc" width="0" height="0"></canvas>
+   </div>
+   <div class="box row"><button class="btn gold" onclick="go('result')">Xem báo cáo →</button></div>
+  </aside>
+ </div>
+</section>
+
+<!-- ===== 4. KẾT QUẢ ===== -->
+<section id="v-result" class="view" hidden>
+ <div id="empty" class="box empty"><h2>Chưa có dữ liệu đo</h2><p>Hãy tải ảnh chính diện (và ảnh nghiêng nếu có) hoặc nhập các phép đo ở tab Chỉ số để xem điểm PSL và hạng.</p><button class="btn gold" onclick="go('photo')">Tải ảnh</button></div>
+ <div id="full" hidden>
+  <div class="hero" id="pslhero">
+   <div class="eyebrow">Điểm PSL ước tính · thang 1–8</div>
+   <div class="bigrow"><div id="psl">–</div><small>/ 8</small></div>
+   <div class="chips"><span class="chip" id="rankchip">–</span><span class="chip ghost" id="microchip"></span><span class="chip ghost" id="pctchip"></span></div>
+   <p id="rankdesc"></p>
+   <div class="scale"><div class="track"></div><div id="marker"></div><span id="ticks"></span></div>
+   <div class="fsw" id="fsw"></div>
+   <div class="parts" id="pillarparts"></div>
+   <div class="note" id="pslnote"></div>
+  </div>
+  <div class="box"><h3>Hiệu chỉnh theo người đã biết PSL</h3><p class="mute">Bài hướng dẫn không có công thức đổi điểm sang PSL, nên bạn có thể lấy một người đã biết điểm làm mốc: nhập PSL thật của người trong ảnh hiện tại rồi bấm nút. Từ 6 trở lên chỉnh mốc Chad; dưới 6 (ví dụ LTN 3,5, MTN 4, HTN 5) chỉnh vùng thấp và giữa.</p><div class="row"><label>PSL thật <input id="refpsl" type="number" min="1.5" max="8" step="0.25" value="6.5" style="width:80px"></label><button id="setref">Dùng ảnh này làm mốc</button><button id="resetref">Về mặc định</button></div><small id="refnote" class="mute"></small></div>
+  <div class="box"><h3>Bảng hạng PSL</h3><div id="ladder"></div><p class="foot">Phần trăm theo phân phối chuẩn (trung bình 4, độ lệch chuẩn 1) trong bài hướng dẫn; tác giả bài viết cũng nói thực tế các mức 7+ còn hiếm hơn thế.</p></div>
+  <div class="box"><h3>Chỉ số đang kéo điểm xuống</h3><p class="mute">Nếu một chỉ số nằm ở tier thấp mà bạn thấy không đúng, hãy kiểm tra landmark (kéo chấm trên ảnh) hoặc nhập lại ở tab Chỉ số.</p><div id="dragl"></div></div>
+  <div class="box"><h3>Độ đầy đủ dữ liệu</h3><p class="mute">PSL chỉ đáng tin khi đủ phép đo và landmark đúng. Các mục thiếu không bị tính thành điểm thấp, chúng bị loại khỏi phép tính.</p>
+   <div class="score-compare"><div><small>Phép đo chính diện</small><b id="v5count">–</b><small>trên 40 mục</small></div><div><small>Độ đầy đủ</small><b id="v5coverage">–</b><small>chính diện</small></div><div><small>Ảnh nghiêng</small><b id="v5side">–</b><small>tình trạng dữ liệu</small></div></div>
+   <div id="v5quality" class="warn"></div>
+  </div>
+  <div class="box"><h3>Danh sách phép đo</h3><div id="v5measurements"></div></div>
+  <div class="row"><button class="btn" onclick="go('metrics')">Chỉnh phép đo</button><button class="btn" onclick="go('profile')">Ảnh nghiêng</button><button class="btn" onclick="go('photo')">Dùng ảnh khác</button></div>
+ </div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// [tên, nam[lo,hi], nữ[lo,hi]|0, độ lệch dưới, độ lệch trên|0, điểm, đơn vị, đường vàng, đường đen]
+const S5='.05 .1 .15 .2 .25';
+const D=[
+['Khoảng cách đồng tử / rộng mặt (ESR)',[44.3,47.7],[45,47.9],'.5 1 1.5 2.3 2.5',0,'11.5 9.5 6.25 3.75 -5 -15 -25','%','72 112 128 112','40 125 160 125'],
+['Độ nghiêng mắt (Canthal tilt)',[5,8.5],[6,9.5],'',0,'11.25 9 5.5 3.5 -10 -15','°','58 115 88 111','58 115 90 115'],
+['Dài khe mắt / rộng gò má',[.19,.22],0,'.005 .01 .015 .02 .025',0,'8.5 8.5 5.72 2.9 -2.75 -4 -6','','58 112 88 112','40 128 160 128'],
+['IAA',[84,95],[86,97],'2 5',0,'2.5 1.25 .63 0','°','58 112 100 200 100 200 142 112',''],
+['Khoảng cách 2 mắt / dài mắt (ICD)',[.93,1.05],0,'.03 .08 .13 .2',0,'5 3 1 0 -3 -5','','88 112 112 112','58 112 88 112'],
+['Tỉ lệ dài / cao mắt',[2.8,3.6],[2.5,3.3],'.2 .4 .6 .8',0,'12 8.5 6.75 4.05 -6 -12','','58 112 88 112','73 106 73 118'],
+['Mặt dưới / cả mặt',[.62,.69],0,'.01 .02 .03 .04 .05',0,'8.5 6.45 4.54 2.97 -2.5 -5 -10','','100 112 100 230','100 40 100 230'],
+['Góc mắt - miệng (EME)',[47,50],0,'1 2 3 4 5',0,'6.25 4.5 2.5 0 -1.5 -3.75 -5','°','72 112 100 182 100 182 128 112',''],
+['Góc hàm chính diện (JFA)',[84,95],[86,97],'3 5 10 15 20',0,'8.5 7.25 4.5 2.25 -4 -10 -15','°','50 185 100 230 100 230 150 185',''],
+['Rộng hàm / rộng gò má',[85,92],[82,89],'2 5 7 11 16',0,'13.5 10 7 2.7 -15 -25 -35','%','48 183 152 183','40 128 160 128'],
+['Ba phần mặt (nhập 3 giá trị %)',[33.33,33.33],0,'3 4 5 6 7',0,'12 10.5 5.45 1.35 -6 -13.6','%','100 40 100 100 100 100 100 160','100 160 100 230'],
+['Năm phần mặt (nhập 5 giá trị %)',[20,25],[20,25],'1 2 3 4 5',0,'8.75 6.25 3.15 .75 -5 -10','%','40 112 58 112 88 112 112 112 142 112 160 112','58 112 88 112 112 112 142 112'],
+['FWHR (rộng mặt / chân mày đến môi trên)',[1.9,2.06],0,'',0,'15 12.5 10 5 -5 -10 -25','','40 128 160 128','100 100 100 176'],
+['Total FWHR (rộng mặt / chân mày đến cằm)',[1.33,1.38],[1.29,1.33],'.05 .08 .1 .12 .16',0,'10 4.5 2.5 0 -1.5 -3.75 -5','','40 128 160 128','100 100 100 230'],
+['IAA − JFA (tự tính từ 4 và 9)',[0,0],0,'5 10 15 18 20',0,'5 3.75 1.88 0 -1.88 -3.75','°','',''],
+['Tỉ lệ mặt giữa',[.93,1.01],[1,1.1],'.02 .05 .08 .13',0,'12.5 8.5 5.5 2.25 -7.5 -10','','72 112 128 112','100 112 100 176'],
+['Rộng mũi / rộng gò má',[.245,.275],0,'.01 .02 .03 .04 .05',0,'7.5 5.75 2.65 1.5 -2.5 -5 -8','','84 155 116 155','40 128 160 128'],
+['Cao mũi / rộng mũi',[1.4,1.55],0,S5,0,'7 4.38 2.18 .45 -3.5 -7.5 -13.5','','100 108 100 160','84 155 116 155'],
+['Môi dưới / môi trên',[1.4,2],0,'.2 .4 .6 .8',0,'5 2.5 1 0 -4 -7.5','','100 182 100 193','100 174 100 182'],
+['Cằm / nhân trung',[2.05,2.55],[2,2.5],'.1 .25 .5 1',0,'10 6.25 3.13 .63 -5 -10','','100 193 100 230','100 160 100 174'],
+['Rộng miệng / rộng hàm',[.41,.45],0,'.03 .06 .09 .12 .15',0,'7.5 5 3.38 0 -5 -7.5 -12.5','','76 182 124 182','48 186 152 186'],
+['Rộng miệng / rộng mũi',[1.38,1.53],[1.45,1.67],'.04 .08 .12 .16',0,'12.5 9.25 5.45 3.41 -6 -15','','76 182 124 182','84 155 116 155'],
+['Tỉ lệ phần mặt dưới',[30,36],0,'2 3 4 5',0,'5 2.5 1 0 -2.5 -5','%','100 160 100 230','100 40 100 230'],
+['Rộng cổ / rộng hàm',[90,1e9],[75,85],'5 10 15 20',0,'12.5 7.55 4.4 .89 -10 -15','%','60 240 140 240','48 185 152 185'],
+['Rộng thái dương / rộng gò má',[84,95],[79,92],'3 5 8 13',0,'10.5 6.25 4.55 0 -2.5 -8','%','48 82 152 82','40 128 160 128'],
+['Độ dài trán',[1.9,2.1],0,S5,0,'9 4.5 3.3 0 -2.5 -5 -7.5','','48 82 152 82','100 40 100 100'],
+['Vị trí gò má (cao/thấp)',[81,1e9],0,'5 11 15 21 25',0,'12.5 7.2 3.6 0 -2.25 -4 -10','%','45 135 45 182','45 112 45 182'],
+['Vị trí lông mày',[90,98],0,'2 4 6 8',0,'10.5 8.95 4.5 .72 -6 -12','%','73 99 73 112','73 106 73 118'],
+['Độ nghiêng lông mày',[5,13],[11,19],'2 5 7 9',0,'7.5 4.5 2.25 0 -3.5 -6','°','54 98 92 102','54 102 92 102'],
+['Khoảng cách mắt / một mắt',[.95,1.05],0,'.03 .08 .13 .2',0,'10 8.5 5.5 3.36 -12 -32','','88 112 112 112','112 112 142 112'],
+['OCD',[.62,.65],0,'.01 .02 .03 .04 .05',0,'8.75 6.24 4.27 2 -3.25 -5 -7.5','','58 112 142 112','40 128 160 128'],
+['Tỉ lệ hàm (Jaw WHR)',[1.8,1.9],0,'.04 .08 .12 .16 .2',0,'9.25 7.25 5 2.5 -6.25 -12 -15','','48 185 152 185','100 182 100 230'],
+['Ba phần hàm (nhập 3 giá trị)',[30,34],[30,34],'1 2 3 4 5',0,'7.5 5 2.5 0 -3 -5 -10','%','48 195 82 195 118 195 152 195','82 195 118 195'],
+['Rộng mũi / khoảng cách 2 mắt',[.97,1.1],0,S5,0,'6.25 4.75 1.25 -1.5 -2.64 -6.03 -9.25','','84 155 116 155','88 112 112 112'],
+['Mũi : mắt',[.9,1.1],0,S5,0,'7.5 5.5 3.6 1 -3.34 -6.4 -8','','84 155 116 155','58 112 88 112'],
+['Cao mũi / rộng cằm',[.85,1.1],0,S5,'.04 .08 .12 .16 .2','3.5 2.25 1.13 0 -1 -1.5 -2','','100 108 100 160','82 224 118 224'],
+['Cao tai / cao mũi',[.9,1.1],0,S5,0,'6.75 5.25 3.26 0 -3.4 -5.43 -8.5','','35 108 35 160','100 108 100 160'],
+['Rộng miệng / cao mũi',[.95,1.05],0,'.03 .06 .09 .12 .15',0,'6 5 3.75 1.25 -2.55 -5.45 -7.5','','76 182 124 182','100 108 100 160'],
+['Góc đầu mũi',[34,38],0,'1 2 3 4 5',0,'4.25 2.24 1.16 0 -1.5 -2.5 -5','°','84 155 100 164 100 164 116 155',''],
+['Góc khóe mắt trong',[20,42],[22,44],['3 5 7 9 11','2 5 7 9 11'],'8 14 21 27 33','5 3.81 2.13 .94 -2.5 -4.25 -6.5','°','78 107 88 112 88 112 78 117','']];
+
+let sex=0,v={},sel=0,mode='auto',pts=[],img,out,src={},ppm=0,task,P={},FL,drag,detected=false,hairOK=false,ipdMM=0;
+let FR={n:0,sum:0,max:0,score:null,missing:[]};
+let calibration={profile:'general',harmony:0,angularity:0,dimorphism:0,misc:0};
+try{({sex=0,v={},src={},hairOK=false,calibration={profile:'general',harmony:0,angularity:0,dimorphism:0,misc:0}}=JSON.parse(localStorage.facetier||'{}'))}catch(e){}
+const nums=s=>s?String(s).split(' ').map(Number):[];
+const HAIR=[6,10,22,25]; // HAIR: chỉ số phụ thuộc điểm chân tóc (điểm 10)
+const parts=i=>i==10||i==32?3:i==11?5:1;
+const num=x=>x!==undefined&&x!==''&&!isNaN(x);
+// 4 trụ cột. Các nhóm là proxy hình học dựa trên danh sách chỉ số hiện có;
+// một chỉ số có thể đóng góp cho hơn một trụ cột khi có liên quan.
+const PILLARS=[
+ {key:'harmony',name:'Facial Harmony',weight:25,front:[0,2,4,5,6,10,11,12,13,14,15,18,19,20,21,22,24,29,30,31,32,33,34,35,37],side:[1,2,4,6,7,10,11,12,18,21,22],desc:'Tỷ lệ và sự cân đối tổng thể.'},
+ {key:'angularity',name:'Angularity',weight:20,front:[1,8,9,23,25,26,27,28,36,38,39],side:[0,3,5,9,13,17],desc:'Đường hàm, góc mặt và độ rõ cấu trúc xương.'},
+ {key:'dimorphism',name:'Dimorphism',weight:25,front:[8,9,16,17,23,25,27,36],side:[0,3,4,5,8,9],desc:'Các đặc điểm hình thái có khác biệt theo giới; dùng ngưỡng nam/nữ trong bảng.'},
+ {key:'misc',name:'Miscellaneous Features',weight:30,front:[3,7,14,18,19,26,28,37,38,39],side:[14,15,16,19,20],desc:'Các tỷ lệ phụ trợ; không đại diện cho da, tóc hay thần thái.'}
+];
+const tierRatio=(points,t)=>{
+ if(!t||!points.length||!Number.isFinite(points[0])||points[0]<=0)return null;
+ const value=points[t-1];
+ return Number.isFinite(value)?Math.max(0,Math.min(1,value/points[0])):null;
+};
+function calcPillars(){
+ const sideRows=['L','R'].filter(sd=>!!S[sd]?.img).map(sd=>pcalc(sd).rows);
+ const results=PILLARS.map(p=>{
+  const values=[];
+  p.front.forEach(i=>{const t=tier(i);const r=tierRatio(nums(D[i][5]),t);if(r!==null)values.push(r)});
+  sideRows.forEach(rows=>p.side.forEach(i=>{const r=tierRatio(nums(M[i][5]),rows[i].t);if(r!==null)values.push(r)}));
+  const available=p.front.length+(sideRows.length*p.side.length);
+  const coverage=available?values.length/available:0;
+  const enough=values.length>=2&&coverage>=.30;
+  return {...p,score:enough?values.reduce((a,b)=>a+b,0)/values.length*10:null,count:values.length,available,coverage};
+ });
+ const ready=results.every(p=>p.score!==null);
+ const total=ready?results.reduce((s,p)=>s+p.score*p.weight/100,0):null;
+ return {results,total,ready};
+}
+
+function tierOf(i,x){const d=D[i],[lo,hi]=sex&&d[2]?d[2]:d[1],max=nums(d[5]).length;
+ if(i==1)return x<-2?6:x<0?5:x<lo-2.99?4:x<lo-1.25?3:x<lo?2:x<=hi?1:x<=hi+1.25?2:x<=hi+2.99?3:4;
+ if(i==12)return x>2.23?6:x>2.18?5:x<1.7?7:x<1.78?5:[0,.07,.1].findIndex(k=>x>=lo-k-1e-9&&x<=hi+k+1e-9)+1||4;
+ const L=[0,...nums(Array.isArray(d[3])?d[3][sex]:d[3])],H=d[4]?[0,...nums(d[4])]:L;
+ const k=L.findIndex((a,j)=>x>=lo-a-1e-9&&x<=hi+H[j]+1e-9);return k<0?max:k+1}
+const pending=i=>HAIR.includes(i)&&src[i]=='Máy đo'&&!hairOK;
+function tier0(i){if(pending(i))return 0;if(i==14){const a=v[3]?.[0],b=v[8]?.[0];return num(a)&&num(b)?tierOf(i,Math.abs(a-b)):0}
+ const a=v[i]||[],n=parts(i);if(![...Array(n).keys()].every(j=>num(a[j])))return 0;
+ if(i==10)return tierOf(i,Math.max(...a.map(x=>Math.abs(x-100/3))));
+ if(i==11||i==32)return Math.max(...a.slice(0,n).map((x,j)=>{const r=i==11?(j==0||j==4?[20,25]:[17,22]):(j==1?[32,36]:[30,34]);D[i][1]=D[i][2]=r;return tierOf(i,+x)}));
+ return tierOf(i,+a[0])}
+// Hiệu chỉnh V6.1: AI đo landmark có sai số, nên mỗi chỉ số đơn được xét thêm ở giá trị ±sai số và lấy tier tốt nhất.
+const CAL={tolRel:.03,tolDeg:2,negW:.4,xAvg:.30,xRef:.58,pRef:6.5,low:[[0,1],[.18,2],[.29,3],[.41,4],[.505,5],[.53,5.5],[.541,6]]};
+const DLOW=()=>[[0,1],[.18,2],[.29,3],[.41,4],[.505,5],[.53,5.5],[.541,6]];
+try{Object.assign(CAL,JSON.parse(localStorage.facecal||'{}'))}catch(e){}
+// Quy đổi điểm thô (0-1) sang PSL bằng nội suy tuyến tính qua các mốc: 0→1, trung bình→4, mốc người đẹp→pRef, 1→8
+function pslOf(x){const hi=Math.max(CAL.xRef,.45);
+ let A=[...CAL.low.filter(a=>a[0]<hi-.02&&a[1]<CAL.pRef-.3),[hi,CAL.pRef],[1,8]].sort((a,b)=>a[0]-b[0]);
+ A=A.filter((a,i)=>!i||a[1]>A[i-1][1]);x=Math.max(0,Math.min(1,x));
+ for(let i=1;i<A.length;i++)if(x<=A[i][0]){const[a,b]=[A[i-1],A[i]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]||1)}return 8}
+function tier(i){const t0=tier0(i);if(!t0||i==14||parts(i)>1||!v[i])return t0;
+ const orig=v[i].slice(),d=D[i][6]=='°'?CAL.tolDeg:null;let best=t0;
+ try{for(const sg of[-1,1]){v[i]=orig.map(x=>d!==null?+x+sg*d:+x*(1+sg*CAL.tolRel));best=Math.min(best,tier0(i)||best)}}finally{v[i]=orig}
+ return best}
+// T1 = vàng đậm, T2 = vàng nhạt, sau đó xám đến đen
+const color=t=>['#cfcabb','#b8902a','#d6b955','#a3a29b','#74746f','#4e4e4b','#33332f','#1a1a18'][t];
+const tcolor=t=>t==0?'#5a5648':t<=3?'#111':'#fff';
+function range(i){const d=D[i],[a,b]=sex&&d[2]?d[2]:d[1];if(i==10)return'mỗi phần 33% ± 3';if(i==11)return'ngoài 20–25, trong 17–22';if(i==32)return'30–34 / 32–36 / 30–34';if(i==14)return'0–5°';return b>1e8?'từ '+a+d[6]:a+'–'+b+d[6]}
+function build(){$('#list').innerHTML=D.map((d,i)=>`<div class="m" data-i="${i}"><span>${i+1}. ${d[0]}<small>Phép đo hình học · không có ngưỡng đẹp/xấu</small></span><span class="in">${i==14?'':[...Array(parts(i)).keys()].map(j=>`<input type="number" step="any" data-j="${j}" value="${v[i]?.[j]??''}" aria-label="${d[0]}">`).join('')}</span><span class="t" aria-label="Tình trạng dữ liệu"></span></div>`).join('');update()}
+function update(){let n=0,bar='',miss=[];
+ if(num(v[3]?.[0])&&num(v[8]?.[0])){v[14]=[+Math.abs(v[3][0]-v[8][0]).toFixed(3)];src[14]=src[14]||'Tự tính từ IAA và JFA'}
+ D.forEach((d,i)=>{const row=$(`#list [data-i="${i}"]`),b=row.querySelector('.t'),count=parts(i),a=v[i]||[];
+  const ready=!pending(i)&&[...Array(count).keys()].every(j=>num(a[j]));
+  b.textContent=ready?'Đủ':'Thiếu';b.style.background=ready?'#dcebdc':'#eee9dc';b.style.color='#333';b.title=ready?'Đã có dữ liệu':'Chưa đủ dữ liệu';
+  if(ready)n++;else miss.push(i);bar+=`<i style="background:${ready?'#7b9b78':'#ddd7c7'}" title="${i+1}. ${d[0]}: ${ready?'đủ dữ liệu':'thiếu dữ liệu'}"></i>`;
+ });
+ FR={n,missing:miss,score:null,pillars:[],ready:false};
+ // V5 không còn các vùng tổng hợp cũ (#score/#info/#bar/#weak/#missing); báo cáo được render trong renderResult().
+ $$('[data-s]').forEach(b=>b.classList.toggle('on',+b.dataset.s==sex));
+ try{localStorage.facetier=JSON.stringify({sex,v,src,hairOK})}catch(e){}
+ renderResult()}
+function show(i){sel=i;$$('#list .m').forEach(r=>r.classList.toggle('sel',+r.dataset.i==i));$('#name').textContent=D[i][0];$('#selname').textContent=`${i+1}. ${D[i][0]}`;
+ const line=(s,c)=>{const a=nums(s);let h='';for(let k=0;k<a.length;k+=4)h+=`<path d="M${a[k]} ${a[k+1]}L${a[k+2]} ${a[k+3]}" stroke="var(--${c})" stroke-width="3" stroke-linecap="round"/>`;return h};
+ $('#face').innerHTML='<g fill="none" stroke="var(--mute)"><path d="M100 30C55 30 40 70 40 120S45 185 52 192Q75 228 100 230Q125 228 148 192C155 185 160 165 160 120S145 30 100 30M58 112Q73 100 88 112Q73 122 58 112M112 112Q127 100 142 112Q127 122 112 112M54 100Q70 92 92 101M146 100Q130 92 108 101M100 112L96 150L84 155Q100 168 116 155M76 182Q100 170 124 182Q100 200 76 182H124M40 110Q28 105 36 158M160 110Q172 105 164 158M62 208L58 252M138 208L142 252"/></g>'+line(D[i][8],'g')+line(D[i][7],'r')}
+$('#list').addEventListener('input',e=>{const i=+e.target.closest('.m').dataset.i;(v[i]??=[])[e.target.dataset.j]=e.target.value;src[i]='Nhập tay';update()});
+$('#list').addEventListener('click',e=>{const r=e.target.closest('.m');if(r)show(+r.dataset.i)});
+$('#list').addEventListener('focusin',e=>{const r=e.target.closest('.m');if(r)show(+r.dataset.i)});
+$$('[data-s]').forEach(b=>b.onclick=()=>{sex=+b.dataset.s;build();show(sel);prender()});
+let armed;$('#reset').onclick=e=>{if(!armed){armed=1;e.target.textContent='Bấm lần nữa để xóa';setTimeout(()=>{armed=0;$('#reset').textContent='Xóa hết'},3000);return}v={};src={};armed=0;e.target.textContent='Xóa hết';build();show(0)};
+
+// ---------- đo thủ công trên ảnh ----------
+const need={ratio:4,angle:3,tilt:2},tips={auto:'Máy tự đo khi bạn chọn ảnh. Kéo chấm nào bị lệch để đo lại.',ratio:'Bấm 2 điểm đường vàng, rồi 2 điểm đường đen.',angle:'Bấm 3 điểm, điểm thứ 2 là đỉnh góc.',tilt:'Bấm khóe trong, rồi khóe ngoài.'};
+const cv=$('#cv'),c=cv.getContext('2d');
+function draw(){if(img){c.drawImage(img,0,0,cv.width,cv.height);if(mode=='auto'){for(const k in P){c.fillStyle=k==10?'#ffd400':'#e8cc6a';c.beginPath();c.arc(...P[k],cv.width/(k==10?110:220),0,7);c.fill()}return}const s=cv.width/200;pts.forEach(([x,y],k)=>{c.fillStyle=c.strokeStyle=mode=='ratio'&&k>1?'#e8cc6a':'#ff3048';c.beginPath();c.arc(x,y,s,0,7);c.fill();if(k&&(mode!='ratio'||k%2)){c.lineWidth=s/2;c.beginPath();c.moveTo(...pts[k-1]);c.lineTo(x,y);c.stroke()}})}}
+function setMode(m){mode=m;pts=[];out=null;$('#res').textContent='';$('#use').hidden=true;$('#hint').textContent=tips[m];$$('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==m));draw()}
+$$('[data-m]').forEach(b=>b.onclick=()=>{setMode(b.dataset.m);if(b.dataset.m=='auto'&&img&&!P[10])detect()});
+function loadImg(f){if(!f||!/^image\//.test(f.type))return;const im=new Image();im.onload=()=>{img=im;cv.width=im.width;cv.height=im.height;P={};PIX=null;ppm=0;task=0;detected=false;hairOK=false;$('#go').hidden=true;$('#mm').textContent='';$('#drop').hidden=true;$('#stage').hidden=false;setMode('auto');detect()};im.src=URL.createObjectURL(f)}
+$('#file').onchange=e=>{loadImg(e.target.files[0]);e.target.value=''};
+const dz=$('#drop');
+dz.onclick=()=>$('#file').click();dz.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();$('#file').click()}};
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>loadImg(e.dataTransfer.files[0]));
+$('#change').onclick=()=>$('#file').click();
+$('#retry').onclick=()=>{if(img){setMode('auto');detect()}};
+$('#go').onclick=()=>go('result');
+$('#ipdmm').onchange=e=>{const x=+e.target.value;ipdMM=x>=40&&x<=80?x:0;if(P[10])measure()};
+$('#hairok').onclick=()=>{hairOK=true;$('#hairok').hidden=true;update();if(P[10])measure()};
+cv.onclick=e=>{if(task){const q=at(e);task.q.push(q);c.fillStyle='#ffd400';c.beginPath();c.arc(...q,cv.width/150,0,7);c.fill();const t=task,n=t.q.length;$('#hint').textContent=t.tips[n]||'';if(n==t.tips.length){task=0;t.done(t.q)}return}if(mode=='auto')return;if(pts.length==need[mode])setMode(mode);const r=cv.getBoundingClientRect();pts.push([(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]);draw();if(pts.length<need[mode])return;
+ const [a,b,d,f]=pts;
+ if(mode=='ratio')out=len(a,b)/len(d,f)*(D[sel][6]=='%'?100:1);
+ else if(mode=='angle'){out=Math.abs(Math.atan2(a[1]-b[1],a[0]-b[0])-Math.atan2(d[1]-b[1],d[0]-b[0]))*180/Math.PI;if(out>180)out=360-out}
+ else out=Math.atan2(a[1]-b[1],Math.abs(b[0]-a[0]))*180/Math.PI;
+ out=+out.toFixed(3);$('#res').textContent='Kết quả: '+out;$('#use').hidden=false};
+$('#use').onclick=()=>{if(sel==14||parts(sel)>1){$('#res').textContent='Chỉ số này hãy nhập tay.';return}v[sel]=[out];src[sel]='Chấm tay';$(`#list [data-i="${sel}"] input`).value=out;update()};
+
+// ---------- tự động nhận diện ----------
+const IDS='10 9 168 2 0 13 14 17 152 129 358 234 454 54 284 172 397 176 400 149 378 61 291 64 294 33 133 159 145 362 263 386 374 468 473 469 471 474 476 55 285 52 282 157 154 384 381 50 280'.split(' ');
+async function createFaceLandmarker(){
+ // Thử lần lượt các CDN. Dùng cùng phiên bản cho JS và WASM để tránh lệch phiên bản.
+ const sources=[
+  {name:'jsDelivr',base:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35'},
+  {name:'unpkg',base:'https://unpkg.com/@mediapipe/tasks-vision@0.10.35'},
+  {name:'jsDelivr latest',base:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest'}
+ ];
+ const errors=[];
+ for(const s of sources){
+  try{
+   const m=await import(s.base+'/vision_bundle.mjs');
+   const vision=await m.FilesetResolver.forVisionTasks(s.base+'/wasm');
+   const task=await m.FaceLandmarker.createFromOptions(vision,{
+    baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'CPU'},
+    runningMode:'IMAGE',numFaces:1,
+    minFaceDetectionConfidence:0.45,minFacePresenceConfidence:0.45,
+    minTrackingConfidence:0.45
+   });
+   return task;
+  }catch(err){
+   errors.push(s.name+': '+(err?.message||String(err)));
+   console.warn('FaceTier MediaPipe CDN failed:',s.name,err);
+  }
+ }
+ throw new Error('Không tải được thư viện MediaPipe. '+errors.join(' | '));
+}
+
+// ---------- V6.2: tự dò các chỉ số trước đây phải nhập tay (chân tóc, cổ, tai) ----------
+let PIX=null;const TH=80;
+const pix=()=>PIX||(PIX=(()=>{const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const x=o.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,cv.width,cv.height);return x.getImageData(0,0,o.width,o.height)})());
+const col=(D,x,y)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=D.width||y>=D.height)return null;const k=(y*D.width+x)*4;return[D.data[k],D.data[k+1],D.data[k+2]]};
+const avgc=(D,x,y,r=2)=>{let s=[0,0,0],n=0;for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const c=col(D,x+i,y+j);if(c){s[0]+=c[0];s[1]+=c[1];s[2]+=c[2];n++}}return n?s.map(a=>a/n):null};
+const cdist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+// đi từ (x,y) theo hướng (dx,dy) chừng nào pixel còn giống màu da; cho phép vùng bóng rộng tối đa `gap` px
+function runDir(D,ref,x,y,dx,dy,max,gap){let n=0,bad=0;for(let i=1;i<=max;i++){const c=avgc(D,x+dx*i,y+dy*i,1);if(c&&cdist(c,ref)<TH){n=i;bad=0}else if(++bad>gap)break}return n}
+const skinRef=D=>{const a=avgc(D,...P[50],5),b=avgc(D,...P[280],5);return a&&b?a.map((x,i)=>(x+b[i])/2):null};
+function autoHair(){const D=pix(),a=P[10],b=P[9],ref=avgc(D,(a[0]+b[0])/2,(a[1]+b[1])/2,4);if(!ref)return false;
+ const n=runDir(D,ref,a[0],a[1],0,-1,(P[152][1]-a[1])*.35,5);P[10]=[a[0],a[1]-n];return true}
+function autoExtra({W,jaw,nh,lowH,Q,browY}){const D=pix(),ref=skinRef(D);if(!ref)return;
+ if(src[23]!='Chấm tay'){const ws=[.5,.75,1].map(k=>{const x=P[152][0],y=P[152][1]+lowH*k,g=Math.max(6,W*.03);return runDir(D,ref,x,y,-1,0,W,g)+runDir(D,ref,x,y,1,0,W,g)}).filter(z=>z>jaw*.5&&z<jaw*1.5).sort((a,b)=>a-b);
+  if(ws.length){v[23]=[+(ws[ws.length>>1]/jaw*100).toFixed(2)];src[23]='Tự dò từ ảnh (ước lượng)'}else{delete v[23];delete src[23]}}
+ if(src[36]!='Chấm tay'){const es=[];[[234,454],[454,234]].forEach(([a,b])=>{const dir=P[a][0]<P[b][0]?-1:1;let best=0;[.03,.05,.07].forEach(f=>{const x=P[a][0]+dir*W*f,y=P[a][1];best=Math.max(best,runDir(D,ref,x,y,0,-1,nh*2,6)+runDir(D,ref,x,y,0,1,nh*2,6))});if(best>nh*.5&&best<nh*2)es.push(best)});
+  if(es.length){v[36]=[+(es.reduce((s,z)=>s+z)/es.length/nh).toFixed(3)];src[36]='Tự dò từ ảnh (ước lượng)'}else{v[36]=[+((Q[2].y-browY)/nh).toFixed(3)];src[36]='Ước lượng giải phẫu (lông mày → chân mũi)'}}}
+async function detect(){
+ const h=$('#hint'),im=img;
+ h.textContent='Đang tải bộ nhận diện khuôn mặt… Hãy giữ kết nối mạng trong lần đầu.';
+ $('#go').hidden=true;
+ try{
+  if(!FL) FL=await createFaceLandmarker();
+  if(im!==img)return;
+  h.textContent='Đã tải mô hình. Đang phân tích ảnh…';
+  const result=FL.detect(im);
+  const f=result?.faceLandmarks?.[0];
+  if(im!==img)return;
+  if(!f){P={};draw();h.textContent='Không phát hiện được khuôn mặt. Hãy dùng ảnh chính diện, đủ sáng, không che mặt và thử lại.';return}
+  const missing=IDS.filter(k=>!f[+k]);
+  if(missing.length){throw new Error('Mô hình trả về thiếu landmark: '+missing.join(', '));}
+  P={};IDS.forEach(k=>P[k]=[f[+k].x*cv.width,f[+k].y*cv.height]);
+  try{hairOK=autoHair()||hairOK}catch(e){console.warn('autoHair',e)}
+  setMode('auto');
+  try{measure();}
+  catch(err){
+   console.error('FaceTier measure() error:',err);
+   draw();
+   h.textContent='AI đã nhận diện được khuôn mặt nhưng bước tính chỉ số gặp lỗi: '+(err?.message||String(err))+'. Hãy bấm Đo lại; nếu vẫn lỗi, gửi ảnh chụp màn hình Console (F12).';
+   return;
+  }
+ }catch(e){
+  console.error('FaceTier detection error:',e);
+  const msg=e?.message||String(e);
+  h.textContent='Không thể khởi tạo/đo khuôn mặt: '+msg+'. Kiểm tra Internet, thử tải lại trang hoặc mở bằng Chrome/Edge mới nhất rồi bấm “Đo lại”.';
+ }
+}
+function measure(){
+ const r=Math.atan2(P[473][1]-P[468][1],P[473][0]-P[468][0]),co=Math.cos(r),si=Math.sin(r),Q={};
+ for(const k in P){const[x,y]=P[k];Q[k]={x:x*co+y*si,y:y*co-x*si}}
+ const d=(a,b)=>Math.hypot(Q[a].x-Q[b].x,Q[a].y-Q[b].y),w=(a,b)=>Math.abs(Q[a].x-Q[b].x),h=(a,b)=>Math.abs(Q[a].y-Q[b].y),deg=180/Math.PI;
+ const ang=(a,b,c,e)=>{let t=Math.abs(Math.atan2(Q[b].y-Q[a].y,Q[b].x-Q[a].x)-Math.atan2(Q[e].y-Q[c].y,Q[e].x-Q[c].x))*deg;return t>180?360-t:t};
+ const up=(i,o)=>Math.atan2(Q[i].y-Q[o].y,w(i,o))*deg,avg=(a,b)=>(a+b)/2;
+ const W=d(234,454),eye=avg(d(33,133),d(362,263)),eh=avg(d(159,145),d(386,374)),ipd=d(468,473),nose=d(129,358),nh=h(168,2),mouth=d(61,291),jaw=d(172,397),eyeY=avg(Q[468].y,Q[473].y),lidY=avg(Q[159].y,Q[386].y),browY=avg(Q[52].y,Q[282].y);
+ const th=[h(10,9),h(9,2),h(2,152)],T=th[0]+th[1]+th[2],xs=[234,33,133,362,263,454].map(k=>Q[k].x),f5=xs.slice(1).map((x,i)=>Math.abs(x-xs[i])/W*100);
+ const R={0:ipd/W*100,1:avg(up(133,33),up(362,263)),2:eye/W,3:ang(33,129,263,358),4:d(133,362)/eye,5:eye/eh,6:(Q[152].y-eyeY)/h(10,152),7:ang(13,468,13,473),8:ang(172,176,397,400),9:jaw/W*100,
+ 10:th.map(x=>x/T*100),11:f5,12:W/(Q[0].y-browY),13:W/(Q[152].y-browY),15:ipd/(Q[0].y-eyeY),16:nose/W,17:nh/nose,18:h(14,17)/h(0,13),19:h(17,152)/h(2,0),20:mouth/jaw,21:mouth/nose,22:th[2]/T*100,24:d(54,284)/W*100,25:d(54,284)/h(10,9),
+ 28:avg(up(55,52),up(285,282)),29:d(133,362)/eye,30:d(33,263)/W,33:nose/d(133,362),34:nose/eye,35:nh/d(149,378),37:mouth/nh,39:avg(ang(133,157,133,154),ang(362,384,362,381)),26:(Q[152].y-avg(Q[234].y,Q[454].y))/(Q[152].y-eyeY)*100,27:(Q[152].y-eyeY)/(Q[152].y-browY)*100,31:jaw/h(2,152),32:[w(172,149),w(149,378),w(378,397)].map(x=>x/jaw*100),38:ang(168,129,168,358)};R[14]=Math.abs(R[3]-R[8]);
+ for(const i in R){v[i]=[R[i]].flat().map(x=>+x.toFixed(3));src[i]="Máy đo"}
+ try{autoExtra({W,jaw,nh,lowH:h(2,152),Q,browY})}catch(e){console.warn("autoExtra",e)}
+ const iris=ppm||(ipdMM?ipd/ipdMM:avg(d(469,471),d(474,476))/11.7),ya=Q[2].x-Q[234].x,yb=Q[454].x-Q[2].x,yaw=Math.abs(ya-yb)/(ya+yb)*100;
+ $('#mmnote').textContent=ppm?'Số mm theo thước bạn đã hiệu chuẩn.':ipdMM?'Tỷ lệ mm theo IPD bạn nhập; độ chính xác phụ thuộc số đo IPD.':'Đang ước tính theo đường kính mống mắt giả định 11,7 mm; sai số có thể đáng kể. Hãy hiệu chuẩn bằng thước cùng mặt phẳng hoặc nhập IPD thật.';
+ $('#mm').innerHTML=[['Rộng mặt',W],['Rộng hàm',jaw],['Đồng tử',ipd],['Dài mắt',eye],['Cao mắt',eh],['Rộng mũi',nose],['Cao mũi',nh],['Rộng miệng',mouth],['Trán',th[0]],['Mặt giữa',th[1]],['Mặt dưới',th[2]]].map(([n,x])=>`<div>${n}: ≈${(x/iris).toFixed(1)} mm</div>`).join('');
+ build();show(sel);
+ detected=true;$('#go').hidden=false;
+ const pend=HAIR.filter(pending).length,m=FR.missing.length-pend;
+ $('#hairok').hidden=hairOK||!pend;
+ $('#hint').textContent=`Đã đo xong ${FR.n}/40 chỉ số.${m?` Còn ${m} chỉ số cần nhập tay (tab Chỉ số), không bắt buộc.`:''}${pend?` Chấm vàng lớn là chân tóc do máy đoán và thường nằm thấp hơn chân tóc thật, nên ${pend} chỉ số phụ thuộc nó (3 phần mặt, mặt dưới / cả mặt, phần mặt dưới, độ dài trán) chưa được tính. Kéo chấm đó đến đúng chân tóc, hoặc bấm "Chân tóc đã đúng".`:''}${yaw>7?` Cảnh báo: mặt đang quay ngang (lệch ${yaw.toFixed(0)}%), các tỉ lệ theo chiều ngang sẽ sai, nên chụp lại thẳng.`:''} Kéo chấm lệch để đo lại.`}
+const at=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]};
+cv.onpointerdown=e=>{if(mode!='auto'||task)return;const q=at(e),dist=k=>Math.hypot(P[k][0]-q[0],P[k][1]-q[1]),k=Object.keys(P).sort((a,b)=>dist(a)-dist(b))[0];if(k&&dist(k)<cv.width/25){drag=k;cv.setPointerCapture(e.pointerId)}};
+cv.onpointermove=e=>{if(drag){P[drag]=at(e);draw()}};
+cv.onpointerup=cv.onpointercancel=()=>{if(drag){if(drag==10)hairOK=true;drag=0;measure()}};
+$('#big').onclick=e=>{const f=cv.closest('.box').classList.toggle('full');e.target.textContent=f?'Thu nhỏ':'Phóng to';cv.style.touchAction=f&&mode=='auto'?'none':''};
+const ask=(tips,done)=>{if(!img||!P[10]){$('#hint').textContent='Hãy chọn ảnh và chờ máy đo xong trước.';return}setMode('auto');task={tips,done,q:[]};$('#hint').textContent=tips[0]};
+$('#extra').onclick=()=>ask(['Bấm mép cổ trái (chỗ giữa cổ)','Bấm mép cổ phải','Bấm đỉnh tai','Bấm đáy dái tai'],q=>{v[23]=[+(len(q[0],q[1])/len(P[172],P[397])*100).toFixed(2)];v[36]=[+(len(q[2],q[3])/len(P[168],P[2])).toFixed(3)];src[23]=src[36]='Chấm tay';build();$('#hint').textContent='Đã đo cổ (24) và tai (37).'});
+$('#cal').onclick=()=>ask(['Thước phải đặt ngang mặt trong ảnh. Bấm vạch thứ nhất','Bấm vạch thứ hai'],q=>{const mm=+prompt('Hai vạch cách nhau bao nhiêu mm?');if(mm>0){ppm=len(...q)/mm;measure();$('#hint').textContent='Đã hiệu chuẩn theo thước.'}});
+
+// ---------- góc nghiêng ----------
+const PT='G:điểm nhô nhất giữa hai lông mày;N:gốc mũi (chỗ lõm nhất);Prn:đỉnh mũi;Cm:trụ mũi (giữa hai lỗ mũi);Sn:chân mũi giáp môi trên;Al:chân cánh mũi phía sau;Ls:điểm nhô nhất môi trên;Li:điểm nhô nhất môi dưới;Sl:rãnh lõm dưới môi;Pg:điểm nhô nhất của cằm;Me:điểm thấp nhất của cằm;C:góc giữa cằm và cổ;Nk:một điểm thấp hơn trên viền trước cổ;Go:góc hàm;Ar:đỉnh cành hàm, ngay trước tai;Po:mép trên lỗ tai;Or:bờ dưới hốc mắt'.split(';').map(x=>x.split(':'));
+const PH0='Chụp nghiêng đúng 90°, chỉ thấy một bên lông mày, đầu thẳng.';
+const A=(a,b,c)=>['a',a,b,c];
+const M=[
+['Góc hàm',[112,123],[114,126],'2 5 8 15',0,'40 20 10 5 -20 -40',A('Ar','Go','Me')],
+['Góc mũi - trán',[106,129],[118,137],'5 9 12 18',0,'15 7.5 3.75 1.88 -7.5 -15',A('G','N','Prn')],
+['Góc mặt phẳng hàm dưới',[15,22],[15,23],'1 3 5',[ '6 8 13','5 7 12'],'12.5 6.25 3.13 1.56 -12.5',['l','Go','Me','Po','Or']],
+['Cành hàm / thân hàm',[.58,.78],0,'.03 .05 .1 .15',0,'10 5 2.5 1.25 -5 -10',['r','Ar','Go','Go','Me']],
+['Độ lồi mặt (glabella)',[168,176],0,'3 5 8',0,'10 5 2.5 -2.5 -10',A('G','Sn','Pg')],
+['Góc cằm - cổ',[90,105],0,'5 15 20',0,'10 5 2.5 -5 -10',A('Me','C','Nk')],
+['Góc mũi - mặt',[30,36],0,'0 2 4 7','4 6 8 10','9 4.5 2.25 1.13 -4.5 -9',['l','G','Pg','N','Prn']],
+['Góc mũi - môi',[94,118],[96,119],'4 7 12 15 18',0,'7.5 3.75 1.88 .94 -1.88 -3.5 -7.5',A('Cm','Sn','Ls')],
+['Vector hốc mắt',0,0,0,0,'7.5 3.75 1.88 -3.75 -7.5','Dương|Hơi dương|Trung tính|Hơi âm|Âm nhiều'],
+['Độ lồi toàn mặt',[137,148],0,'2 4 7 10','2 4 8 11','7.5 3.75 1.88 -1.88 -3.75 -7.5',A('G','Prn','Pg')],
+['Góc môi - cằm',[110,130],0,'5 10 15 20',0,'7.5 3.75 1.88 .94 -3.75 -7.5',A('Li','Sl','Pg')],
+['Độ lồi mặt (nasion)',[163,171],0,'3 5 7',0,'5 2.5 1.25 .63 -2.5',A('N','Sn','Pg')],
+['Độ nhô mũi (Goode)',[.55,.68],[.55,.6],'.05 .1',0,'5 2.5 1.25 .63',['r','Al','Prn','N','Prn']],
+['Rộng / cao độ nhô mũi (nhập số)',[.62,.88],[.68,.93],'.05 .1',0,'5 2.5 1.25 .63',0],
+['Đường E (Ricketts)',0,0,0,0,'5 1 0','Môi trên cách 4 mm, dưới 2 mm|Lệch tỉ lệ trên 25%|Môi chạm hoặc vượt đường'],
+['Đường H (Holdaway)',0,0,0,0,'5 1 0','Môi dưới chạm đường|Lệch nhẹ|Vượt đường hoặc lùi nhiều'],
+['Đường S (Steiner)',0,0,0,0,'5 1 0','Hai môi chạm đường|Một môi nằm sau|Môi vượt đường hoặc cả hai nằm sau'],
+['Đường Burstone (nhập số)',[.5,.8],0,'0 9','.35 9','5 1 0',0],
+['Góc mũi - cằm',[120,132],0,'3 6 9 12',0,'5 2.5 1.25 .63 -2.5 -5',A('N','Prn','Pg')],
+['Góc hàm so với miệng',0,0,0,0,'5 1 0 -5','Hơi thấp hơn khe môi|Ngang khe môi|Hơi cao hơn|Cao hơn nhiều'],
+['Độ lùi so với mặt phẳng Frankfort',0,0,0,0,'5 1 0 -10','Ngang cung mày hoặc hơn|Hơi thiếu|Lùi vừa|Lùi nặng'],
+['Độ nghiêng cung mày',[12,23],[10,19],'3 5 8 12',0,'4 2 1 .5 -2 -4',['b','N','G','Po','Or']],
+['Góc đầu mũi',[90,105],0,'3 7 12 15',0,'4 2 1 .5 -2 -4',A('N','Prn','Cm')]];
+const S={L:{p:{},v:{}},R:{p:{},v:{}}};let side='L',pd=null;
+const pc=$('#pc'),px=pc.getContext('2d');
+const vec=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]),diff=(a,b)=>{let t=Math.abs(a-b)*180/Math.PI;return t>180?360-t:t};
+function val(m,p){const q=m[6];if(!Array.isArray(q))return;const[t,...k]=q;if(!k.every(n=>p[n]))return;const P_=k.map(n=>p[n]),[a,b,c,d]=P_;
+ if(t=='a')return diff(vec(b,a),vec(b,c));if(t=='r')return len(a,b)/len(c,d);
+ const g=diff(vec(a,b),vec(c,d));return t=='l'?Math.min(g,180-g):Math.abs(90-g)}
+function ptier(i,y){const m=M[i];if(!m[1])return +y;const[lo,hi]=sex&&m[2]?m[2]:m[1],L=[0,...nums(m[3])],H=Array.isArray(m[4])?[0,...nums(m[4][sex])]:m[4]?[0,...nums(m[4])]:L;
+ const k=L.findIndex((a,j)=>y>=lo-a-1e-9&&y<=hi+H[j]+1e-9);return k<0?nums(m[5]).length:k+1}
+function pcalc(sd){const o=S[sd];let sum=0,max=0,n=0;
+ const rows=M.map((m,i)=>{const auto=val(m,o.p),y=auto??o.v[i],t=y!==undefined&&y!==''?ptier(i,y):0,p=nums(m[5]);if(t){n++;sum+=p[t-1];max+=p[0]}return{auto,y,t}});
+ const ratios=rows.map((r,i)=>tierRatio(nums(M[i][5]),r.t)).filter(x=>x!==null);return{n,rows,score:ratios.length?ratios.reduce((a,b)=>a+b,0)/ratios.length*10:null}}
+function prender(){const o=S[side],cc=pcalc(side);
+ $('#plist').innerHTML=M.map((m,i)=>{const{auto}=cc.rows[i];
+  const input=auto!==undefined?`<b>${auto.toFixed(Array.isArray(m[6])&&m[6][0]=='r'?3:1)}</b>`:typeof m[6]==='string'?`<select data-i="${i}"><option value="">Chọn…</option>${m[6].split('|').map((z,j)=>`<option value="${j+1}" ${o.v[i]==j+1?'selected':''}>${z}</option>`).join('')}</select>`:`<input type="number" step="any" data-i="${i}" value="${o.v[i]??''}">`;
+  const ready=auto!==undefined||(o.v[i]!==undefined&&o.v[i]!=='');
+  return`<div class="m"><span>${i+1}. ${m[0]}<small>${ready?'Đã có dữ liệu':'Chưa có dữ liệu'}${auto!==undefined?' · đo từ landmark':''}</small></span><span class="in">${input}</span><span class="t" style="background:${ready?'#dcebdc':'#eee9dc'};color:#333">${ready?'Đủ':'Thiếu'}</span></div>`}).join('');
+ const count=cc.rows.filter(r=>r.auto!==undefined||(r.y!==undefined&&r.y!=='')).length;
+ $('#pscore').textContent=`${count}/23 mục có dữ liệu`;
+ $('#pinfo').textContent=`Đã đặt ${Object.keys(o.p).length}/17 landmark. Kiểm tra vị trí điểm và điều kiện chụp trước khi xem PSL.`;
+ renderResult()}
+const pt=$('#pt'),ptx=pt.getContext('2d');
+function drawProf(cv,ctx){const o=S[side];if(!o.img){cv.width=cv.height=0;return}cv.width=o.img.width;cv.height=o.img.height;ctx.drawImage(o.img,0,0);const r=cv.width/150;ctx.font=`${r*3}px sans-serif`;
+ for(const k in o.p){ctx.fillStyle='#ffd400';ctx.beginPath();ctx.arc(...o.p[k],r,0,7);ctx.fill();ctx.fillText(k,o.p[k][0]+r,o.p[k][1])}}
+function pdraw(){const o=S[side];drawProf(pc,px);drawProf(pt,ptx);
+ $('#pdrop').hidden=!!o.img;$('#pstage').hidden=!o.img;
+ if(!o.img){$('#phint').textContent=PH0;return}
+ const nx=PT.find(q=>!o.p[q[0]]),wrong=o.p.Prn&&o.p.Po&&(o.p.Prn[0]<o.p.Po[0])!=(side=='L');
+ const msg=(wrong?'Lưu ý: ảnh đang quay ngược với bên đã chọn. ':'')+(nx?`Điểm ${Object.keys(o.p).length+1}/17, bấm ${nx[0]}: ${nx[1]}`:'Đã đủ điểm. Kéo điểm để chỉnh.');
+ $('#phint').textContent=msg;$('#pthint').textContent=msg}
+const pat=(e,c=pc)=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*c.width/b.width,(e.clientY-b.top)*c.height/b.height]};
+[pc,pt].forEach(c=>{
+ c.onpointerdown=e=>{const o=S[side],q=pat(e,c),k=Object.keys(o.p).find(k=>len(o.p[k],q)<c.width/60);if(k){pd=k;c.setPointerCapture(e.pointerId)}};
+ c.onpointermove=e=>{if(pd){S[side].p[pd]=pat(e,c);pdraw()}};
+ c.onclick=e=>{const o=S[side];if(!o.img)return $('#pfile').click();if(pd){pd=null}else{const nx=PT.find(q=>!o.p[q[0]]);if(nx)o.p[nx[0]]=pat(e,c)}pdraw();prender()};
+});
+function loadProfile(f){if(!f||!/^image\//.test(f.type))return;const im=new Image(),o=S[side];im.onload=()=>{o.img=im;o.p={};pdraw();prender()};im.src=URL.createObjectURL(f)}
+$('#pchoose').onclick=()=>$('#pfile').click();
+$('#pfile').onchange=e=>{loadProfile(e.target.files[0]);e.target.value=''};
+const pdz=$('#pdrop');
+pdz.onclick=()=>$('#pfile').click();pdz.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();$('#pfile').click()}};
+['dragenter','dragover'].forEach(ev=>pdz.addEventListener(ev,e=>{e.preventDefault();pdz.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>pdz.addEventListener(ev,e=>{e.preventDefault();pdz.classList.remove('over')}));
+pdz.addEventListener('drop',e=>loadProfile(e.dataTransfer.files[0]));
+$('#pchange').onclick=()=>$('#pfile').click();
+$('#pplace').onclick=()=>go('profile');
+$('#pundo').onclick=()=>{const k=Object.keys(S[side].p).pop();if(k)delete S[side].p[k];pdraw();prender()};
+$('#ptbig').onclick=e=>{const f=pt.closest('.box').classList.toggle('full');e.target.textContent=f?'Thu nhỏ':'Phóng to'};
+$('#undo').onclick=()=>{const k=Object.keys(S[side].p).pop();if(k)delete S[side].p[k];pdraw();prender()};
+$('#pbig').onclick=e=>{e.target.textContent=pc.closest('.box').classList.toggle('full')?'Thu nhỏ':'Phóng to'};
+$('#plist').onchange=e=>{if(e.target.dataset.i===undefined)return;S[side].v[e.target.dataset.i]=e.target.value;prender()};
+$$('[data-side]').forEach(b=>b.onclick=()=>{side=b.dataset.side;$$('[data-side]').forEach(z=>z.classList.toggle('on',z.dataset.side==side));pdraw();prender()});
+$('#calcpsl').onclick=()=>go('result');
+
+
+// ---------- V6: điểm PSL & Rank (thang 1–8) ----------
+// Nguồn: tier/điểm từng chỉ số (D và M), 4 trụ cột 25/20/25/30, chính diện 60% + nghiêng 40%.
+// Quy đổi 0–10 sang PSL: 1+7×(điểm/10)^1,15 (giả định của công cụ). Điểm âm nhân 0,6 và mỗi chỉ số được xét thêm ở ±sai số đo của AI (1,5% hoặc 1°).
+const TIERS=[null,
+ {n:'Subhuman',d:'Rất xa chuẩn tỷ lệ; phần lớn chỉ số rơi vào tier thấp.'},
+ {n:'Sub 3',d:'Dưới trung bình rõ rệt; thiếu hài hòa ở nhiều chỉ số.'},
+ {n:'LTN',d:'Low-tier normie: dưới trung bình đến trung bình, còn vài điểm lệch đáng kể.'},
+ {n:'MTN',d:'Mid-tier normie: mức trung bình, nhóm đông nhất (khoảng 3.5–4.5).'},
+ {n:'HTN',d:'High-tier normie: ưa nhìn, trên trung bình; vài chỉ số chưa vào tier 1 nên chưa lên mức cao hơn.'},
+ {n:'Chad',d:'Bắt đầu nhóm model tier (6.0–6.99): hài hòa rất tốt, có thể còn 1–2 điểm nhỏ chưa tối ưu.'},
+ {n:'Elite Chad',d:'Top model và diễn viên đẹp nhất (7+): gần như mọi chỉ số tiệm cận tier 1.'},
+ {n:'True Adam',d:'Mức lý thuyết, gần như không có thật.'}];
+const MICRO=['Borderline','Low','Mid','High'];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const erf=x=>{const g=Math.sign(x);x=Math.abs(x);const t=1/(1+.3275911*x);return g*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))};
+const topPct=psl=>(1-.5*(1+erf((psl-4)/Math.SQRT2)))*100;
+const fmtTop=x=>x<.01?'<0.01%':x<1?x.toFixed(2)+'%':x<10?x.toFixed(1)+'%':Math.round(x)+'%';
+function rankOf(psl){const base=clamp(Math.floor(psl+1e-9),1,8),m=base==8?-1:clamp(Math.floor((psl-base)*4+1e-9),0,3);
+ return{base,...(base==5&&psl>=5.5?{n:'Chadlite',d:'Rất ưa nhìn, nổi bật giữa đám đông (5.5–5.99), sát ngưỡng model tier.'}:TIERS[base]),micro:m<0?'':MICRO[m],lo:base+Math.max(m,0)*.25,hi:m<0?8:base+(m+1)*.25}}
+function aggPts(idx,getT,table,list){let s=0,m=0,n=0;idx.forEach(i=>{const pts=nums(table[i][5]),t=getT(i);if(!t||!(pts[0]>0))return;const raw=pts[t-1];if(!Number.isFinite(raw))return;const v=raw<0?raw*CAL.negW:raw;s+=v;m+=pts[0];n++;if(list)list.push({i,name:table[i][0],t,v,max:pts[0]})});return{s,m,n,total:idx.length}}
+function calcPSL(){
+ const sides=['L','R'].filter(sd=>S[sd].img).map(sd=>pcalc(sd).rows);
+ const drag=[];
+ const pillars=PILLARS.map(p=>{
+  const f=aggPts(p.front,i=>tier(i),D,drag),sd={s:0,m:0,n:0,total:0};
+  sides.forEach(rows=>{const a=aggPts(p.side,i=>rows[i].t,M);sd.s+=a.s;sd.m+=a.m;sd.n+=a.n;sd.total+=a.total});
+  const fOK=f.n>=2&&f.n/f.total>=.3&&f.m>0,sOK=sd.n>=2&&sd.n/sd.total>=.3&&sd.m>0;
+  const fs=fOK?clamp(f.s/f.m*10,0,10):null,ss=sOK?clamp(sd.s/sd.m*10,0,10):null;
+  return{...p,fs,ss,score:fs===null?null:ss===null?fs:fs*.6+ss*.4,fn:f.n,ft:f.total,sn:sd.n,st:sd.total}});
+ const ready=pillars.every(p=>p.score!==null),total=ready?pillars.reduce((a,p)=>a+p.score*p.weight/100,0):null;
+ const wavg=k=>{const a=pillars.filter(p=>p[k]!==null);const w=a.reduce((x,p)=>x+p.weight,0);return w?a.reduce((x,p)=>x+p[k]*p.weight,0)/w:null};
+ return{pillars,ready,total,psl:ready?clamp(pslOf(total/10)+regBonus(pslOf(total/10)),1,8):null,drag,sideAll:pillars.every(p=>p.ss!==null),sideAny:pillars.some(p=>p.ss!==null),sidesLoaded:sides.length,front:wavg('fs'),side:wavg('ss')}}
+// Chuẩn so sánh do người dùng chọn (không tự suy đoán từ khuôn mặt). Châu Âu giữ nguyên; Châu Á cộng nhẹ điểm appeal ở vùng giữa.
+let reg='eu';try{reg=localStorage.facereg==='as'?'as':'eu'}catch(e){}
+const ASIA=.45,MTNB=.25,mtnBonus=p=>MTNB*clamp((p-3.8)/.3,0,1)*clamp((5.1-p)/.3,0,1),regBonus=p=>(reg=='as'?ASIA*clamp(p-2.5,0,1)*clamp(7.5-p,0,1):0)+mtnBonus(p);
+const syncReg=()=>$$('[data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r==reg));
+$$('[data-r]').forEach(b=>b.onclick=()=>{reg=b.dataset.r;try{localStorage.facereg=reg}catch(e){}syncReg();renderResult()});syncReg();
+const saveCal=()=>{try{localStorage.facecal=JSON.stringify({xAvg:CAL.xAvg,xRef:CAL.xRef,pRef:CAL.pRef,low:CAL.low})}catch(e){}};
+$('#setref').onclick=()=>{const PS=calcPSL(),p=+$('#refpsl').value;if(!PS.ready||!(p>=1.5&&p<=8))return;const x=PS.total/10;if(p>=6){CAL.xRef=clamp(x,CAL.xAvg+.05,.98);CAL.pRef=p}else CAL.low=CAL.low.filter(a=>a[0]==0||Math.abs(a[1]-p)>=.4).concat([[x,p]]).sort((a,b)=>a[0]-b[0]);saveCal();renderResult()};
+$('#resetref').onclick=()=>{Object.assign(CAL,{xAvg:.30,xRef:.58,pRef:6.5,low:DLOW()});saveCal();renderResult()};
+function renderPSL(PS){
+ $('#refnote').textContent=`Điểm thô ảnh này: ${PS.ready?(PS.total).toFixed(2):'–'}/10. Mốc vùng thấp: ${CAL.low.slice(1).map(a=>(a[0]*10).toFixed(1)+'→'+a[1]).join(', ')} (điểm thô→PSL). Mốc cao: ${(CAL.xRef*10).toFixed(2)}→${CAL.pRef}. Một mốc từ một khuôn mặt chỉ là ước lượng, nên hãy dùng ảnh chính diện chuẩn.`;
+ const f1=x=>x===null?'–':x.toFixed(1);
+ $('#ticks').innerHTML=[1,2,3,4,5,6,7,8].map(k=>`<i class="tk" style="left:${(k-1)/7*100}%">${k}</i>`).join('');
+ const cur=PS.ready?rankOf(PS.psl):null;
+ $('#psl').textContent=PS.ready?PS.psl.toFixed(1):'–';
+ $('#rankchip').textContent=cur?`${cur.micro?cur.micro+' ':''}${cur.n}`:'Chưa đủ dữ liệu';
+ $('#microchip').textContent=cur?`Dải ${cur.lo.toFixed(2)}–${cur.hi.toFixed(2)}`:'';$('#microchip').hidden=!cur;
+ $('#pctchip').textContent=cur?`Top ${fmtTop(topPct(PS.psl))} theo mô hình chuẩn`:'';$('#pctchip').hidden=!cur;
+ $('#rankdesc').textContent=cur?cur.d:'Cần thêm phép đo chính diện (mỗi trụ cột cần ít nhất 3 chỉ số có dữ liệu) để tính điểm.';
+ $('#marker').style.left=PS.ready?((PS.psl-1)/7*100)+'%':'0%';
+ $('#fsw').innerHTML=`<span>Chính diện (60%): <b>${f1(PS.front)}</b>/10</span><span>Nghiêng (40%): <b>${PS.sideAny?f1(PS.side):'chưa có'}</b>${PS.sideAny?'/10':''}</span>`;
+ $('#pillarparts').innerHTML=PS.pillars.map(p=>`<div class="pil"><b>${p.name} <span class="s">${p.weight}%</span></b><span class="s">${p.score===null?'chưa đủ dữ liệu':`${p.score.toFixed(1)}/10 · F ${f1(p.fs)} · S ${f1(p.ss)} · ${p.fn}/${p.ft}+${p.sn}/${p.st} mục`}</span><div class="bar"><i style="width:${p.score===null?0:p.score*10}%"></i></div></div>`).join('');
+ const notes=[];
+ if(reg=='as')notes.push('Đang bật chuẩn Châu Á: cộng khoảng +0,45 PSL ở vùng giữa (giảm dần về 0 ở hai đầu) để thiên về appeal thay vì chuẩn tỷ lệ gốc. Đây không phải PSL gốc của bài hướng dẫn.');
+ if(!PS.ready)notes.push('Chưa tính được PSL: '+PS.pillars.filter(p=>p.score===null).map(p=>p.name).join(', ')+' chưa đủ dữ liệu chính diện.');
+ if(PS.ready&&!PS.sideAny)notes.push('Chưa có ảnh nghiêng đủ landmark nên điểm đang tạm tính chỉ từ chính diện, chưa áp dụng tỷ lệ 60/40.');
+ else if(PS.ready&&!PS.sideAll)notes.push('Ảnh nghiêng mới đủ dữ liệu cho một số trụ cột; trụ cột còn lại tính từ chính diện.');
+ const hp=HAIR.filter(pending).length;if(hp)notes.push(`${hp} chỉ số phụ thuộc chân tóc chưa được tính vì bạn chưa xác nhận vị trí chân tóc (tab Ảnh).`);
+ notes.push('Điểm đã hiệu chỉnh theo sai số đo của AI và nới điểm phạt; thông số nằm ở hằng số CAL trong code.');
+ notes.push('Angularity, Dimorphism và Misc ở đây là proxy từ các tỷ lệ hình học đo được. Chúng chưa gồm da, màu mắt/tóc, đối xứng, độ dày môi hay mô mềm, nên điểm có thể lệch so với người chấm tay.');
+ $('#pslnote').innerHTML=notes.join('<br>');
+ $('#ladder').innerHTML=[8,7,6,5,4,3,2,1].map(lv=>{const t=TIERS[lv],c=!cur?'':lv==cur.base?'on':lv>cur.base?'above':'below';return`<div class="rung ${c}"><span class="lv">${lv}${lv<8?'+':''}</span><span><b>${t.n}</b><small class="desc">${t.d}</small></span><span class="pc">top ${fmtTop(topPct(lv))}</span></div>`}).join('');
+ const seen=new Set(),dl=(PS.drag||[]).filter(x=>x.v<x.max*.5&&!seen.has(x.i)&&seen.add(x.i)).sort((a,b)=>(a.v-a.max)-(b.v-b.max)).slice(0,6);
+ $('#dragl').innerHTML=dl.length?dl.map(x=>`<div style="padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px"><span>${x.i+1}. ${x.name}</span><span class="mute" style="white-space:nowrap">tier ${x.t}</span></div>`).join(''):'<p class="mute">Không có chỉ số nào ở tier thấp.</p>';
+ $('#calcnote').textContent=PS.ready?`PSL hiện tại ${PS.psl.toFixed(1)} (${cur.micro?cur.micro+' ':''}${cur.n}). ${PS.sideAny?'Đã gồm ảnh nghiêng.':'Thêm ảnh nghiêng để áp dụng 60/40.'}`:'Cần ảnh chính diện. Thêm ảnh nghiêng (17 điểm) để áp dụng tỷ lệ 60/40.'}
+
+// ---------- V5: báo cáo dữ liệu ----------
+function renderResult(){
+ const n=FR.n||0,missing=FR.missing||[];
+ const PS=calcPSL();
+ $('#tabpsl').textContent=PS.ready?PS.psl.toFixed(1):'';
+ try{renderPSL(PS)}catch(e){console.error('renderPSL',e)}
+ if(n===0){$('#empty').hidden=false;$('#full').hidden=true;return}
+ $('#empty').hidden=true;$('#full').hidden=false;
+ $('#v5count').textContent=`${n}/40`;
+ $('#v5coverage').textContent=`${Math.round(n/40*100)}%`;
+ $('#v5side').textContent=(S.L.img||S.R.img)?'Có ảnh':'Chưa có';
+ const warnings=[];
+ if(n<40)warnings.push(`Còn ${40-n} phép đo chính diện chưa có đủ dữ liệu.`);
+ if(!(S.L.img||S.R.img))warnings.push('Chưa có ảnh nghiêng; báo cáo hiện chỉ dựa trên ảnh chính diện.');
+ if(!hairOK&&HAIR.some(i=>pending(i)))warnings.push('Một số phép đo phụ thuộc chân tóc đang chờ bạn xác nhận vị trí landmark.');
+ if(Object.values(src).some(x=>/ước lượng/i.test(x)))warnings.push('Cổ, tai và chân tóc là giá trị tự dò từ ảnh (ước lượng); nếu điểm lệch, hãy kiểm tra các mục này.');
+ $('#v5quality').textContent=warnings.length?warnings.join(' '):'Dữ liệu đầu vào đã có đủ 40/40 mục. Vẫn cần kiểm tra ảnh và landmark thủ công; đủ dữ liệu không đồng nghĩa phép đo chính xác tuyệt đối.';
+ $('#v5measurements').innerHTML=D.map((d,i)=>{const count=parts(i),a=v[i]||[],ready=!pending(i)&&[...Array(count).keys()].every(j=>num(a[j]));
+  const value=ready?a.slice(0,count).map(x=>Number(x).toLocaleString('vi-VN',{maximumFractionDigits:3})).join(' · '):'Chưa đủ dữ liệu';
+  return `<div style="padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px"><span><b>${i+1}. ${d[0]}</b><small style="display:block;color:var(--mute)">${src[i]||'Nguồn chưa xác định'}</small></span><span style="text-align:right;white-space:nowrap">${value} ${ready?d[6]:''}</span></div>`;
+ }).join('');
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-goto]');if(!a)return;e.preventDefault();const i=+a.dataset.goto;go('metrics');show(i);const r=$(`#list [data-i="${i}"]`);r.scrollIntoView({block:'center'});r.querySelector('input')?.focus({preventScroll:true})});
+
+// ---------- chuyển tab ----------
+const VIEWS=['photo','metrics','profile','result'];
+function go(n){VIEWS.forEach(k=>$('#v-'+k).hidden=k!=n);$$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab==n));
+ if(n=='profile'||n=='photo'){pdraw();if(n=='profile')prender()}if(n=='metrics')show(sel);if(n=='result')renderResult();scrollTo({top:0,behavior:'smooth'})}
+$$('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+
+build();show(0);update();setMode('auto');pdraw();prender();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
